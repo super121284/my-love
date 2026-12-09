@@ -1,517 +1,202 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="es">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>VOX POP // PLOT TWIST! — 9 Cadet Interviews Edition</title>
-<link rel="stylesheet" href="style.css">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Rosa 3D ASCII / Generativa</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+    body {
+      background: #050507;
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      height: 100vh;
+      font-family: monospace;
+    }
+    canvas {
+      display: block;
+      width: 100vw;
+      height: 100vh;
+    }
+  </style>
 </head>
 <body>
+  <canvas id="scene"></canvas>
 
-  <div class="ticker-wrap">
-    <div class="ticker">
-      <span>★ VOX POP MEGA EDITION ★</span>
-      <span>PLOT TWIST! 9 UNEXPECTED CADET INTERVIEWS</span>
-      <span>★ CASTRO (3) • GARCÍA (3) • HERRERA (3) ★</span>
-      <span>GRAMMAR: PRESENT PERFECT + PAST SIMPLE</span>
-      <span>★ PRE-INTERMEDIATE 2 SPEAKING PROJECT ★</span>
-      <span>★ VOX POP MEGA EDITION ★</span>
-      <span>PLOT TWIST! 9 UNEXPECTED CADET INTERVIEWS</span>
-      <span>★ CASTRO (3) • GARCÍA (3) • HERRERA (3) ★</span>
-    </div>
-  </div>
+  <script>
+    const canvas = document.getElementById("scene");
+    const ctx = canvas.getContext("2d");
 
-  <main class="pop-canvas">
+    let width, height;
+    function resize() {
+      width = canvas.width = window.innerWidth;
+      height = canvas.height = window.innerHeight;
+    }
+    window.addEventListener("resize", resize);
+    resize();
 
-    <section class="hero-bento">
-      <div class="bento-left">
-        <span class="group-badge">GROUP: GARCÍA, CASTRO & HERRERA</span>
-        <div>
-          <h2>9 CADETS • 9 PLOT TWISTS</h2>
-          <p>
-            Each team member interviewed three cadets in white naval uniform! Discover nine hilarious, shocking, and unforgettable real-life twists at the academy.
-          </p>
-        </div>
-        <svg width="72" height="72" viewBox="0 0 80 80" style="position:absolute; right:12px; bottom:10px; opacity:0.85;">
-          <polygon points="40,8 70,24 70,56 40,72 10,56 10,24" fill="none" stroke="#ffe600" stroke-width="2.5"/>
-          <polyline points="10,24 40,40 70,24" fill="none" stroke="#ffe600" stroke-width="2.5"/>
-          <line x1="40" y1="40" x2="40" y2="72" stroke="#ffe600" stroke-width="2.5"/>
-        </svg>
-      </div>
+    // Caracteres estilo ASCII de menor a mayor densidad visual
+    const chars = " .:-=+*#%@";
+    const points = [];
 
-      <div class="bento-center">
-        <div class="starburst-tag">PRE-INTERMEDIATE 2 • SPEAKING PROJECT</div>
-        <h1 class="mega-title">PLOT<br>TWIST!</h1>
-        <div class="grammar-pills">
-          <span class="pill-pp">PRESENT PERFECT = EXPERIENCE</span>
-          <span class="pill-ps">PAST SIMPLE = WHAT HAPPENED</span>
-        </div>
-      </div>
+    // Generamos una superficie 3D con forma de pétalos / rosa
+    const uSteps = 75;
+    const vSteps = 45;
 
-      <div class="bento-right">
-        <svg class="curved-badge" viewBox="0 0 120 120">
-          <defs>
-            <path id="circlePath" d="M 60, 60 m -42, 0 a 42,42 0 1,1 84,0 a 42,42 0 1,1 -84,0"/>
-          </defs>
-          <circle cx="60" cy="60" r="24" fill="#ffe600" stroke="#0b0b12" stroke-width="3"/>
-          <circle cx="52" cy="55" r="3" fill="#0b0b12"/>
-          <circle cx="68" cy="55" r="3" fill="#0b0b12"/>
-          <path d="M51 64 Q60 73 69 64" stroke="#0b0b12" stroke-width="3" fill="none" stroke-linecap="round"/>
-          <text fill="#ffffff" font-family="Space Grotesk, sans-serif" font-weight="700" font-size="11.2" letter-spacing="2.2">
-            <textPath href="#circlePath">★ 9 STORIES ★ NO FILTER </textPath>
-          </text>
-        </svg>
+    for (let i = 0; i <= uSteps; i++) {
+      const u = (i / uSteps) * Math.PI * 2; // ángulo alrededor del eje
+      for (let j = 0; j <= vSteps; j++) {
+        const v = j / vSteps; // progreso desde el centro hacia el borde
 
-        <div class="bento-right-box">
-          3 INTERVIEWS PER TEAM MEMBER!
-        </div>
-      </div>
-    </section>
+        // Ecuación paramétrica inspirada en pétalos en espiral
+        const petals = 5;
+        const spiral = u * 2.5 + v * 4.5;
+        const radius = Math.pow(v, 0.72) * (1.2 + 0.45 * Math.sin(petals * u + v * 3.5));
 
-    <div class="questions-strip">
-      <span class="q-label">THE 3 QUESTIONS:</span>
-      <span class="q-item">1. Have you ever experienced something funny or unexpected?</span>
-      <span class="q-item">2. What happened?</span>
-      <span class="q-item">3. How did you react?</span>
-    </div>
+        const x = radius * Math.cos(spiral);
+        const z = radius * Math.sin(spiral);
+        const y =
+          Math.pow(v, 1.35) * 1.15 -
+          0.35 * Math.sin(v * Math.PI) * Math.cos(petals * u - v * 2.0) -
+          0.45;
 
-    <!-- INTERVIEWER 01: CADET CASTRO -->
-    <section class="member-section">
-      <div class="member-banner banner-castro">
-        <h2>⚓ INTERVIEWER 01: CADET CASTRO</h2>
-        <span class="member-count-pill">3 INTERVIEWS COMPLETED</span>
-      </div>
+        // Mezcla de tonos rosados/magenta hacia tonos cálidos en los bordes/centro
+        const hue = 335 + v * 35 + Math.sin(u * 3) * 12;
+        const lightness = 42 + v * 32;
 
-      <div class="interviews-grid">
-        <!-- CASTRO #1: MATEO -->
-        <article class="pop-card shadow-blue">
-          <div>
-            <div class="card-top-bar">
-              <span class="speaker-tag">CADET #01</span>
-              <span class="by-tag">BY: CASTRO</span>
-            </div>
-            <div class="cadet-pop-frame bg-stripes-blue">
-              <span class="vertical-schedule-strip">06:00 AM // FORMATION</span>
-              <span class="sticker-emoji">👟</span>
-              <svg width="136" height="150" viewBox="0 0 120 136">
-                <ellipse cx="60" cy="24" rx="31" ry="9.5" fill="#ffffff" stroke="#0b0b12" stroke-width="2.2"/>
-                <path d="M32 25 Q60 11 88 25 L82 35 Q60 31 38 35 Z" fill="#ffffff" stroke="#0b0b12" stroke-width="2"/>
-                <rect x="38" y="33" width="44" height="5.5" fill="#0b0b12"/>
-                <circle cx="60" cy="27" r="4.5" fill="#ffe600" stroke="#0b0b12" stroke-width="1.5"/>
-                <path d="M37 38 Q60 44 83 38 L79 43 Q60 47 41 43 Z" fill="#0b0b12"/>
-                <rect x="52" y="64" width="16" height="14" rx="4" fill="#e0a986" stroke="#0b0b12" stroke-width="1.8"/>
-                <path d="M41 40 C41 58, 48 67, 60 67 C72 67, 79 58, 79 40 Z" fill="#f1bfa0" stroke="#0b0b12" stroke-width="2"/>
-                <circle cx="52" cy="49" r="3" fill="#ffffff" stroke="#0b0b12" stroke-width="1.5"/>
-                <circle cx="52" cy="49" r="1.4" fill="#0b0b12"/>
-                <circle cx="68" cy="49" r="3" fill="#ffffff" stroke="#0b0b12" stroke-width="1.5"/>
-                <circle cx="68" cy="49" r="1.4" fill="#0b0b12"/>
-                <ellipse cx="60" cy="58" rx="4.5" ry="3.5" fill="#ff1e8a" stroke="#0b0b12" stroke-width="1.6"/>
-                <path d="M20 136 L25 85 C27 76 42 73 60 73 C78 73 93 76 95 85 L100 136 Z" fill="#ffffff" stroke="#0b0b12" stroke-width="2.4"/>
-                <path d="M48 72 L60 77 L72 72 L70 81 L60 83 L50 81 Z" fill="#ffffff" stroke="#0b0b12" stroke-width="1.8"/>
-                <rect x="24" y="73" width="19" height="7.5" rx="2" transform="rotate(-12 24 73)" fill="#0b0b12" stroke="#ffe600" stroke-width="1.5"/>
-                <rect x="77" y="69" width="19" height="7.5" rx="2" transform="rotate(12 77 69)" fill="#0b0b12" stroke="#ffe600" stroke-width="1.5"/>
-                <line x1="60" y1="83" x2="60" y2="136" stroke="#0b0b12" stroke-width="1.8"/>
-                <circle cx="60" cy="95" r="2.6" fill="#ffe600" stroke="#0b0b12" stroke-width="1.2"/>
-                <circle cx="60" cy="112" r="2.6" fill="#ffe600" stroke="#0b0b12" stroke-width="1.2"/>
-                <circle cx="60" cy="128" r="2.6" fill="#ffe600" stroke="#0b0b12" stroke-width="1.2"/>
-                <rect x="35" y="91" width="15" height="5" fill="#ff1e8a" stroke="#0b0b12" stroke-width="1.3"/>
-              </svg>
-            </div>
-            <h3 class="cadet-name-title">CADET MATEO, 19</h3>
-            <span class="cadet-sub">TWO DIFFERENT SHOES AT 0600!</span>
-            <p class="story-body">
-              Mateo <span class="pp-mark">has had</span> several crazy mornings at the academy, and his wildest plot twist <span class="ps-mark">happened</span> during an early inspection. He <span class="ps-mark">got</span> dressed in total darkness and <span class="ps-mark">marched</span> into formation wearing one black boot and one sneaker! He <span class="ps-mark">felt</span> shocked when his squad <span class="ps-mark">spotted</span> it, but everyone <span class="ps-mark">laughed</span>, so he <span class="ps-mark">smiled</span> and <span class="ps-mark">owned</span> it.
-            </p>
-          </div>
-          <div class="pop-quote"><span>“</span>I have never gotten ready faster in the dark, and I have checked my feet twice every morning since!<span>”</span></div>
-        </article>
+        points.push({
+          baseX: x,
+          baseY: y,
+          baseZ: z,
+          v,
+          hue,
+          lightness,
+          seed: Math.random() * 100
+        });
+      }
+    }
 
-        <!-- CASTRO #2: VALERIA -->
-        <article class="pop-card shadow-pink">
-          <div>
-            <div class="card-top-bar">
-              <span class="speaker-tag">CADET #02</span>
-              <span class="by-tag">BY: CASTRO</span>
-            </div>
-            <div class="cadet-pop-frame bg-target-pink">
-              <span class="vertical-schedule-strip">CLASSROOM // WRONG ROOM</span>
-              <span class="sticker-emoji">🚪</span>
-              <svg width="136" height="150" viewBox="0 0 120 136">
-                <circle cx="60" cy="48" r="20" fill="#2d1e17" stroke="#0b0b12" stroke-width="2"/>
-                <ellipse cx="60" cy="24" rx="30" ry="9" fill="#ffffff" stroke="#0b0b12" stroke-width="2.2"/>
-                <path d="M33 25 Q60 12 87 25 L81 35 Q60 31 39 35 Z" fill="#ffffff" stroke="#0b0b12" stroke-width="2"/>
-                <rect x="39" y="33" width="42" height="5.5" fill="#0b0b12"/>
-                <circle cx="60" cy="27" r="4.5" fill="#ffe600" stroke="#0b0b12" stroke-width="1.5"/>
-                <path d="M38 38 Q60 44 82 38 L78 42 Q60 46 42 42 Z" fill="#0b0b12"/>
-                <rect x="53" y="64" width="14" height="14" rx="4" fill="#d99b78" stroke="#0b0b12" stroke-width="1.8"/>
-                <path d="M42 40 C42 57, 49 66, 60 66 C71 66, 78 57, 78 40 Z" fill="#e5aa88" stroke="#0b0b12" stroke-width="2"/>
-                <circle cx="53" cy="49" r="2.3" fill="#0b0b12"/>
-                <circle cx="67" cy="49" r="2.3" fill="#0b0b12"/>
-                <path d="M54 57 Q60 62 66 56" stroke="#0b0b12" stroke-width="2.2" fill="none" stroke-linecap="round"/>
-                <path d="M22 136 L27 85 C29 76 43 73 60 73 C77 73 91 76 93 85 L98 136 Z" fill="#ffffff" stroke="#0b0b12" stroke-width="2.4"/>
-                <path d="M49 72 L60 77 L71 72 L69 81 L60 83 L51 81 Z" fill="#ffffff" stroke="#0b0b12" stroke-width="1.8"/>
-                <rect x="25" y="73" width="19" height="7.5" rx="2" transform="rotate(-12 25 73)" fill="#0b0b12" stroke="#ffe600" stroke-width="1.5"/>
-                <rect x="76" y="69" width="19" height="7.5" rx="2" transform="rotate(12 76 69)" fill="#0b0b12" stroke="#ffe600" stroke-width="1.5"/>
-                <line x1="60" y1="83" x2="60" y2="136" stroke="#0b0b12" stroke-width="1.8"/>
-                <circle cx="60" cy="95" r="2.6" fill="#ffe600" stroke="#0b0b12" stroke-width="1.2"/>
-                <circle cx="60" cy="112" r="2.6" fill="#ffe600" stroke="#0b0b12" stroke-width="1.2"/>
-                <circle cx="60" cy="128" r="2.6" fill="#ffe600" stroke="#0b0b12" stroke-width="1.2"/>
-              </svg>
-            </div>
-            <h3 class="cadet-name-title">CADET VALERIA, 20</h3>
-            <span class="cadet-sub sub-blue">PRESENTING IN THE WRONG CLASS!</span>
-            <p class="story-body">
-              Valeria <span class="pp-mark">has never forgotten</span> the day she <span class="ps-mark">walked</span> late into an auditorium and <span class="ps-mark">started</span> setting up her slides. After two minutes, she <span class="ps-mark">realized</span> it <span class="ps-mark">was</span> a senior engineering lecture! She <span class="ps-mark">turned</span> bright red, <span class="ps-mark">apologized</span> politely to the captain, and <span class="ps-mark">sprinted</span> to her real classroom.
-            </p>
-          </div>
-          <div class="pop-quote"><span>“</span>I have always checked the room number twice since that embarrassing afternoon!<span>”</span></div>
-        </article>
+    let startTime = performance.now();
 
-        <!-- CASTRO #3: SANTIAGO -->
-        <article class="pop-card shadow-orange">
-          <div>
-            <div class="card-top-bar">
-              <span class="speaker-tag">CADET #03</span>
-              <span class="by-tag">BY: CASTRO</span>
-            </div>
-            <div class="cadet-pop-frame bg-split-mint">
-              <span class="vertical-schedule-strip">MESS HALL // SALT SURPRISE</span>
-              <span class="sticker-emoji">🧂</span>
-              <svg width="136" height="150" viewBox="0 0 120 136">
-                <ellipse cx="60" cy="24" rx="31" ry="9.5" fill="#ffffff" stroke="#0b0b12" stroke-width="2.2"/>
-                <path d="M32 25 Q60 11 88 25 L82 35 Q60 31 38 35 Z" fill="#ffffff" stroke="#0b0b12" stroke-width="2"/>
-                <rect x="38" y="33" width="44" height="5.5" fill="#0b0b12"/>
-                <circle cx="60" cy="27" r="4.5" fill="#ffe600" stroke="#0b0b12" stroke-width="1.5"/>
-                <path d="M37 38 Q60 44 83 38 L79 43 Q60 47 41 43 Z" fill="#0b0b12"/>
-                <rect x="52" y="64" width="16" height="14" rx="4" fill="#c68663" stroke="#0b0b12" stroke-width="1.8"/>
-                <path d="M41 40 C41 58, 48 67, 60 67 C72 67, 79 58, 79 40 Z" fill="#d99b78" stroke="#0b0b12" stroke-width="2"/>
-                <path d="M48 49 L55 47 M72 49 L65 47" stroke="#0b0b12" stroke-width="2.2" stroke-linecap="round"/>
-                <circle cx="52" cy="51" r="2" fill="#0b0b12"/>
-                <circle cx="68" cy="51" r="2" fill="#0b0b12"/>
-                <path d="M53 59 Q60 55 67 59" stroke="#0b0b12" stroke-width="2.2" fill="none" stroke-linecap="round"/>
-                <path d="M20 136 L25 85 C27 76 42 73 60 73 C78 73 93 76 95 85 L100 136 Z" fill="#ffffff" stroke="#0b0b12" stroke-width="2.4"/>
-                <path d="M48 72 L60 77 L72 72 L70 81 L60 83 L50 81 Z" fill="#ffffff" stroke="#0b0b12" stroke-width="1.8"/>
-                <rect x="24" y="73" width="19" height="7.5" rx="2" transform="rotate(-12 24 73)" fill="#0b0b12" stroke="#ffe600" stroke-width="1.5"/>
-                <rect x="77" y="69" width="19" height="7.5" rx="2" transform="rotate(12 77 69)" fill="#0b0b12" stroke="#ffe600" stroke-width="1.5"/>
-                <line x1="60" y1="83" x2="60" y2="136" stroke="#0b0b12" stroke-width="1.8"/>
-                <circle cx="60" cy="95" r="2.6" fill="#ffe600" stroke="#0b0b12" stroke-width="1.2"/>
-                <circle cx="60" cy="112" r="2.6" fill="#ffe600" stroke="#0b0b12" stroke-width="1.2"/>
-                <circle cx="60" cy="128" r="2.6" fill="#ffe600" stroke="#0b0b12" stroke-width="1.2"/>
-              </svg>
-            </div>
-            <h3 class="cadet-name-title">CADET SANTIAGO, 21</h3>
-            <span class="cadet-sub sub-dark">SALT INSTEAD OF SUGAR IN COFFEE!</span>
-            <p class="story-body">
-              Santiago <span class="pp-mark">has drunk</span> hundreds of cups of coffee before watch duty, but one night he <span class="ps-mark">poured</span> two spoons of salt into his mug by mistake. He <span class="ps-mark">took</span> a huge sip, <span class="ps-mark">spit</span> it out immediately, and <span class="ps-mark">woke</span> up his whole table with his reaction!
-            </p>
-          </div>
-          <div class="pop-quote"><span>“</span>I have tasted seawater during training, and that coffee was honestly worse!<span>”</span></div>
-        </article>
-      </div>
-    </section>
+    function render(now) {
+      const elapsed = (now - startTime) * 0.001; // segundos
 
-    <!-- INTERVIEWER 02: CADET GARCÍA -->
-    <section class="member-section">
-      <div class="member-banner banner-garcia">
-        <h2>⚓ INTERVIEWER 02: CADET GARCÍA</h2>
-        <span class="member-count-pill">3 INTERVIEWS COMPLETED</span>
-      </div>
+      // Ciclo de animación: crecimiento (0..5s), rotación (5..9s), disipación (9..12s)
+      const cycleDuration = 12;
+      const t = elapsed % cycleDuration;
 
-      <div class="interviews-grid">
-        <!-- GARCÍA #4: SOFÍA -->
-        <article class="pop-card shadow-pink">
-          <div>
-            <div class="card-top-bar">
-              <span class="speaker-tag">CADET #04</span>
-              <span class="by-tag">BY: GARCÍA</span>
-            </div>
-            <div class="cadet-pop-frame bg-target-pink">
-              <span class="vertical-schedule-strip">WEEKEND LEAVE // STORM</span>
-              <span class="sticker-emoji">⛈️</span>
-              <svg width="136" height="150" viewBox="0 0 120 136">
-                <circle cx="60" cy="48" r="20" fill="#1e1b18" stroke="#0b0b12" stroke-width="2"/>
-                <ellipse cx="60" cy="24" rx="30" ry="9" fill="#ffffff" stroke="#0b0b12" stroke-width="2.2"/>
-                <path d="M33 25 Q60 12 87 25 L81 35 Q60 31 39 35 Z" fill="#ffffff" stroke="#0b0b12" stroke-width="2"/>
-                <rect x="39" y="33" width="42" height="5.5" fill="#0b0b12"/>
-                <circle cx="60" cy="27" r="4.5" fill="#ffe600" stroke="#0b0b12" stroke-width="1.5"/>
-                <path d="M38 38 Q60 44 82 38 L78 42 Q60 46 42 42 Z" fill="#0b0b12"/>
-                <rect x="53" y="64" width="14" height="14" rx="4" fill="#f1c2a3" stroke="#0b0b12" stroke-width="1.8"/>
-                <path d="M42 40 C42 57, 49 66, 60 66 C71 66, 78 57, 78 40 Z" fill="#f7d1b7" stroke="#0b0b12" stroke-width="2"/>
-                <circle cx="53" cy="49" r="2.3" fill="#0b0b12"/>
-                <path d="M64 49 Q67 46 70 49" stroke="#0b0b12" stroke-width="2.2" fill="none" stroke-linecap="round"/>
-                <path d="M53 56 Q60 63 67 56 Z" fill="#ff1e8a" stroke="#0b0b12" stroke-width="1.6"/>
-                <path d="M22 136 L27 85 C29 76 43 73 60 73 C77 73 91 76 93 85 L98 136 Z" fill="#ffffff" stroke="#0b0b12" stroke-width="2.4"/>
-                <path d="M49 72 L60 77 L71 72 L69 81 L60 83 L51 81 Z" fill="#ffffff" stroke="#0b0b12" stroke-width="1.8"/>
-                <rect x="25" y="73" width="19" height="7.5" rx="2" transform="rotate(-12 25 73)" fill="#0b0b12" stroke="#ffe600" stroke-width="1.5"/>
-                <rect x="76" y="69" width="19" height="7.5" rx="2" transform="rotate(12 76 69)" fill="#0b0b12" stroke="#ffe600" stroke-width="1.5"/>
-                <line x1="60" y1="83" x2="60" y2="136" stroke="#0b0b12" stroke-width="1.8"/>
-                <circle cx="60" cy="95" r="2.6" fill="#ffe600" stroke="#0b0b12" stroke-width="1.2"/>
-                <circle cx="60" cy="112" r="2.6" fill="#ffe600" stroke="#0b0b12" stroke-width="1.2"/>
-                <circle cx="60" cy="128" r="2.6" fill="#ffe600" stroke="#0b0b12" stroke-width="1.2"/>
-              </svg>
-            </div>
-            <h3 class="cadet-name-title">CADET SOFÍA, 20</h3>
-            <span class="cadet-sub sub-blue">TRAPPED IN A CARIBBEAN STORM!</span>
-            <p class="story-body">
-              Sofía <span class="pp-mark">has never forgotten</span> the sudden tropical storm that <span class="ps-mark">hit</span> Cartagena during her weekend leave. The sky <span class="ps-mark">turned</span> black in three minutes, and she <span class="ps-mark">ran</span> soaked into a tiny harbor café. She <span class="ps-mark">felt</span> annoyed at first, yet she <span class="ps-mark">ended</span> up sharing coffee with two retired captains!
-            </p>
-          </div>
-          <div class="pop-quote"><span>“</span>The rain surprised everyone on the street, but hiding inside turned a ruined afternoon into an epic memory!<span>”</span></div>
-        </article>
+      let scaleFactor = 1;
+      let scatter = 0;
+      let alphaMultiplier = 1;
 
-        <!-- GARCÍA #5: ANDRÉS -->
-        <article class="pop-card shadow-mint">
-          <div>
-            <div class="card-top-bar">
-              <span class="speaker-tag">CADET #05</span>
-              <span class="by-tag">BY: GARCÍA</span>
-            </div>
-            <div class="cadet-pop-frame bg-checker-orange">
-              <span class="vertical-schedule-strip">HARBOR // DOLPHIN ESCORT</span>
-              <span class="sticker-emoji">🐬</span>
-              <svg width="136" height="150" viewBox="0 0 120 136">
-                <ellipse cx="60" cy="24" rx="31" ry="9.5" fill="#ffffff" stroke="#0b0b12" stroke-width="2.2"/>
-                <path d="M32 25 Q60 11 88 25 L82 35 Q60 31 38 35 Z" fill="#ffffff" stroke="#0b0b12" stroke-width="2"/>
-                <rect x="38" y="33" width="44" height="5.5" fill="#0b0b12"/>
-                <circle cx="60" cy="27" r="4.5" fill="#ffe600" stroke="#0b0b12" stroke-width="1.5"/>
-                <path d="M37 38 Q60 44 83 38 L79 43 Q60 47 41 43 Z" fill="#0b0b12"/>
-                <rect x="52" y="64" width="16" height="14" rx="4" fill="#eab696" stroke="#0b0b12" stroke-width="1.8"/>
-                <path d="M41 40 C41 58, 48 67, 60 67 C72 67, 79 58, 79 40 Z" fill="#f3c6a8" stroke="#0b0b12" stroke-width="2"/>
-                <circle cx="52" cy="49" r="2.2" fill="#0b0b12"/>
-                <circle cx="68" cy="49" r="2.2" fill="#0b0b12"/>
-                <path d="M52 56 Q60 64 68 56 Z" fill="#ffffff" stroke="#0b0b12" stroke-width="1.6"/>
-                <path d="M20 136 L25 85 C27 76 42 73 60 73 C78 73 93 76 95 85 L100 136 Z" fill="#ffffff" stroke="#0b0b12" stroke-width="2.4"/>
-                <path d="M48 72 L60 77 L72 72 L70 81 L60 83 L50 81 Z" fill="#ffffff" stroke="#0b0b12" stroke-width="1.8"/>
-                <rect x="24" y="73" width="19" height="7.5" rx="2" transform="rotate(-12 24 73)" fill="#0b0b12" stroke="#ffe600" stroke-width="1.5"/>
-                <rect x="77" y="69" width="19" height="7.5" rx="2" transform="rotate(12 77 69)" fill="#0b0b12" stroke="#ffe600" stroke-width="1.5"/>
-                <line x1="60" y1="83" x2="60" y2="136" stroke="#0b0b12" stroke-width="1.8"/>
-                <circle cx="60" cy="95" r="2.6" fill="#ffe600" stroke="#0b0b12" stroke-width="1.2"/>
-                <circle cx="60" cy="112" r="2.6" fill="#ffe600" stroke="#0b0b12" stroke-width="1.2"/>
-                <circle cx="60" cy="128" r="2.6" fill="#ffe600" stroke="#0b0b12" stroke-width="1.2"/>
-              </svg>
-            </div>
-            <h3 class="cadet-name-title">CADET ANDRÉS, 22</h3>
-            <span class="cadet-sub">DOLPHINS RACING OUR TRAINING BOAT!</span>
-            <p class="story-body">
-              Andrés <span class="pp-mark">has sailed</span> around Cartagena Bay many times, and his coolest surprise <span class="ps-mark">occurred</span> during a routine navigation drill. Five wild dolphins <span class="ps-mark">appeared</span> beside the bow and <span class="ps-mark">jumped</span> next to the boat for ten minutes! Everyone <span class="ps-mark">cheered</span> and <span class="ps-mark">recorded</span> the moment.
-            </p>
-          </div>
-          <div class="pop-quote"><span>“</span>I have seen marine life before, but racing dolphins in full uniform felt completely surreal!<span>”</span></div>
-        </article>
+      if (t < 4.5) {
+        // Crecimiento suave desde un punto central
+        const p = t / 4.5;
+        scaleFactor = 0.05 + 0.95 * (1 - Math.pow(1 - p, 3));
+      } else if (t < 8.8) {
+        // Rotación y respiración sutil
+        scaleFactor = 1 + Math.sin((t - 4.5) * 1.5) * 0.03;
+      } else {
+        // Dispersión / disipación hacia el final del ciclo
+        const p = (t - 8.8) / (cycleDuration - 8.8);
+        scatter = p * p * 2.2;
+        alphaMultiplier = Math.max(0, 1 - p);
+      }
 
-        <!-- GARCÍA #6: CAMILA -->
-        <article class="pop-card shadow-blue">
-          <div>
-            <div class="card-top-bar">
-              <span class="speaker-tag">CADET #06</span>
-              <span class="by-tag">BY: GARCÍA</span>
-            </div>
-            <div class="cadet-pop-frame bg-halftone-pink">
-              <span class="vertical-schedule-strip">PARADE // LOST CAP</span>
-              <span class="sticker-emoji">💨</span>
-              <svg width="136" height="150" viewBox="0 0 120 136">
-                <circle cx="60" cy="48" r="20" fill="#3b261d" stroke="#0b0b12" stroke-width="2"/>
-                <ellipse cx="60" cy="24" rx="30" ry="9" fill="#ffffff" stroke="#0b0b12" stroke-width="2.2"/>
-                <path d="M33 25 Q60 12 87 25 L81 35 Q60 31 39 35 Z" fill="#ffffff" stroke="#0b0b12" stroke-width="2"/>
-                <rect x="39" y="33" width="42" height="5.5" fill="#0b0b12"/>
-                <circle cx="60" cy="27" r="4.5" fill="#ffe600" stroke="#0b0b12" stroke-width="1.5"/>
-                <path d="M38 38 Q60 44 82 38 L78 42 Q60 46 42 42 Z" fill="#0b0b12"/>
-                <rect x="53" y="64" width="14" height="14" rx="4" fill="#c68663" stroke="#0b0b12" stroke-width="1.8"/>
-                <path d="M42 40 C42 57, 49 66, 60 66 C71 66, 78 57, 78 40 Z" fill="#d99b78" stroke="#0b0b12" stroke-width="2"/>
-                <circle cx="53" cy="49" r="2.3" fill="#0b0b12"/>
-                <circle cx="67" cy="49" r="2.3" fill="#0b0b12"/>
-                <ellipse cx="60" cy="58" rx="4" ry="3" fill="#ffe600" stroke="#0b0b12" stroke-width="1.5"/>
-                <path d="M22 136 L27 85 C29 76 43 73 60 73 C77 73 91 76 93 85 L98 136 Z" fill="#ffffff" stroke="#0b0b12" stroke-width="2.4"/>
-                <path d="M49 72 L60 77 L71 72 L69 81 L60 83 L51 81 Z" fill="#ffffff" stroke="#0b0b12" stroke-width="1.8"/>
-                <rect x="25" y="73" width="19" height="7.5" rx="2" transform="rotate(-12 25 73)" fill="#0b0b12" stroke="#ffe600" stroke-width="1.5"/>
-                <rect x="76" y="69" width="19" height="7.5" rx="2" transform="rotate(12 76 69)" fill="#0b0b12" stroke="#ffe600" stroke-width="1.5"/>
-                <line x1="60" y1="83" x2="60" y2="136" stroke="#0b0b12" stroke-width="1.8"/>
-                <circle cx="60" cy="95" r="2.6" fill="#ffe600" stroke="#0b0b12" stroke-width="1.2"/>
-                <circle cx="60" cy="112" r="2.6" fill="#ffe600" stroke="#0b0b12" stroke-width="1.2"/>
-                <circle cx="60" cy="128" r="2.6" fill="#ffe600" stroke="#0b0b12" stroke-width="1.2"/>
-              </svg>
-            </div>
-            <h3 class="cadet-name-title">CADET CAMILA, 19</h3>
-            <span class="cadet-sub sub-dark">SEA BREEZE STOLE HER WHITE CAP!</span>
-            <p class="story-body">
-              Camila <span class="pp-mark">has marched</span> in dozens of ceremonies, yet one gusty afternoon a strong Caribbean wind <span class="ps-mark">blew</span> her white cap across the parade deck! A teammate <span class="ps-mark">caught</span> it mid-air without breaking formation, and Camila <span class="ps-mark">kept</span> a straight face until dismissal.
-            </p>
-          </div>
-          <div class="pop-quote"><span>“</span>I have never held onto my cap tighter than I did after that ninja catch!<span>”</span></div>
-        </article>
-      </div>
-    </section>
+      // Rastro suave para dar sensación de movimiento
+      ctx.fillStyle = "rgba(5, 5, 7, 0.35)";
+      ctx.fillRect(0, 0, width, height);
 
-    <!-- INTERVIEWER 03: CADET HERRERA -->
-    <section class="member-section">
-      <div class="member-banner banner-herrera">
-        <h2>⚓ INTERVIEWER 03: CADET HERRERA</h2>
-        <span class="member-count-pill">3 INTERVIEWS COMPLETED</span>
-      </div>
+      const angleY = elapsed * 0.55;
+      const angleX = -0.55 + Math.sin(elapsed * 0.4) * 0.15;
 
-      <div class="interviews-grid">
-        <!-- HERRERA #7: DANIEL -->
-        <article class="pop-card shadow-orange">
-          <div>
-            <div class="card-top-bar">
-              <span class="speaker-tag">CADET #07</span>
-              <span class="by-tag">BY: HERRERA</span>
-            </div>
-            <div class="cadet-pop-frame bg-split-mint">
-              <span class="vertical-schedule-strip">BUS TERMINAL // CLONE</span>
-              <span class="sticker-emoji">🤯</span>
-              <svg width="136" height="150" viewBox="0 0 120 136">
-                <ellipse cx="60" cy="24" rx="31" ry="9.5" fill="#ffffff" stroke="#0b0b12" stroke-width="2.2"/>
-                <path d="M32 25 Q60 11 88 25 L82 35 Q60 31 38 35 Z" fill="#ffffff" stroke="#0b0b12" stroke-width="2"/>
-                <rect x="38" y="33" width="44" height="5.5" fill="#0b0b12"/>
-                <circle cx="60" cy="27" r="4.5" fill="#ffe600" stroke="#0b0b12" stroke-width="1.5"/>
-                <path d="M37 38 Q60 44 83 38 L79 43 Q60 47 41 43 Z" fill="#0b0b12"/>
-                <rect x="52" y="64" width="16" height="14" rx="4" fill="#c68663" stroke="#0b0b12" stroke-width="1.8"/>
-                <path d="M41 40 C41 58, 48 67, 60 67 C72 67, 79 58, 79 40 Z" fill="#d99b78" stroke="#0b0b12" stroke-width="2"/>
-                <rect x="45" y="45" width="13" height="8" rx="1.5" fill="#0b0b12"/>
-                <rect x="62" y="45" width="13" height="8" rx="1.5" fill="#0b0b12"/>
-                <line x1="58" y1="48" x2="62" y2="48" stroke="#0b0b12" stroke-width="2.5"/>
-                <line x1="47" y1="47" x2="51" y2="51" stroke="#00f5a0" stroke-width="1.5"/>
-                <line x1="64" y1="47" x2="68" y2="51" stroke="#00f5a0" stroke-width="1.5"/>
-                <path d="M53 58 Q60 62 67 57" stroke="#0b0b12" stroke-width="2.2" fill="none" stroke-linecap="round"/>
-                <path d="M20 136 L25 85 C27 76 42 73 60 73 C78 73 93 76 95 85 L100 136 Z" fill="#ffffff" stroke="#0b0b12" stroke-width="2.4"/>
-                <path d="M48 72 L60 77 L72 72 L70 81 L60 83 L50 81 Z" fill="#ffffff" stroke="#0b0b12" stroke-width="1.8"/>
-                <rect x="24" y="73" width="19" height="7.5" rx="2" transform="rotate(-12 24 73)" fill="#0b0b12" stroke="#ffe600" stroke-width="1.5"/>
-                <rect x="77" y="69" width="19" height="7.5" rx="2" transform="rotate(12 77 69)" fill="#0b0b12" stroke="#ffe600" stroke-width="1.5"/>
-                <line x1="60" y1="83" x2="60" y2="136" stroke="#0b0b12" stroke-width="1.8"/>
-                <circle cx="60" cy="95" r="2.6" fill="#ffe600" stroke="#0b0b12" stroke-width="1.2"/>
-                <circle cx="60" cy="112" r="2.6" fill="#ffe600" stroke="#0b0b12" stroke-width="1.2"/>
-                <circle cx="60" cy="128" r="2.6" fill="#ffe600" stroke="#0b0b12" stroke-width="1.2"/>
-              </svg>
-            </div>
-            <h3 class="cadet-name-title">CADET DANIEL, 21</h3>
-            <span class="cadet-sub sub-dark">MEETING HIS TWIN STRANGER!</span>
-            <p class="story-body">
-              Daniel <span class="pp-mark">has experienced</span> bizarre coincidences while traveling, and his craziest one <span class="ps-mark">occurred</span> at a bus station last year. He <span class="ps-mark">sat</span> next to a guy who <span class="ps-mark">carried</span> the exact same backpack and <span class="ps-mark">was reading</span> the same navigation book! Daniel <span class="ps-mark">froze</span> in disbelief and <span class="ps-mark">chatted</span> with him all trip.
-            </p>
-          </div>
-          <div class="pop-quote"><span>“</span>I have seen weird coincidences before, but finding my exact bag and book felt like a glitch in the matrix!<span>”</span></div>
-        </article>
+      const cosY = Math.cos(angleY);
+      const sinY = Math.sin(angleY);
+      const cosX = Math.cos(angleX);
+      const sinX = Math.sin(angleX);
 
-        <!-- HERRERA #8: LAURA -->
-        <article class="pop-card shadow-blue">
-          <div>
-            <div class="card-top-bar">
-              <span class="speaker-tag">CADET #08</span>
-              <span class="by-tag">BY: HERRERA</span>
-            </div>
-            <div class="cadet-pop-frame bg-diag-yellow">
-              <span class="vertical-schedule-strip">AIRPORT // CELEBRITY</span>
-              <span class="sticker-emoji">📸</span>
-              <svg width="136" height="150" viewBox="0 0 120 136">
-                <circle cx="60" cy="48" r="20" fill="#18181b" stroke="#0b0b12" stroke-width="2"/>
-                <ellipse cx="60" cy="24" rx="30" ry="9" fill="#ffffff" stroke="#0b0b12" stroke-width="2.2"/>
-                <path d="M33 25 Q60 12 87 25 L81 35 Q60 31 39 35 Z" fill="#ffffff" stroke="#0b0b12" stroke-width="2"/>
-                <rect x="39" y="33" width="42" height="5.5" fill="#0b0b12"/>
-                <circle cx="60" cy="27" r="4.5" fill="#ffe600" stroke="#0b0b12" stroke-width="1.5"/>
-                <path d="M38 38 Q60 44 82 38 L78 42 Q60 46 42 42 Z" fill="#0b0b12"/>
-                <rect x="53" y="64" width="14" height="14" rx="4" fill="#f1c2a3" stroke="#0b0b12" stroke-width="1.8"/>
-                <path d="M42 40 C42 57, 49 66, 60 66 C71 66, 78 57, 78 40 Z" fill="#f7d1b7" stroke="#0b0b12" stroke-width="2"/>
-                <circle cx="53" cy="49" r="2.3" fill="#0b0b12"/>
-                <circle cx="67" cy="49" r="2.3" fill="#0b0b12"/>
-                <path d="M53 56 Q60 63 67 56 Z" fill="#ffffff" stroke="#0b0b12" stroke-width="1.6"/>
-                <path d="M22 136 L27 85 C29 76 43 73 60 73 C77 73 91 76 93 85 L98 136 Z" fill="#ffffff" stroke="#0b0b12" stroke-width="2.4"/>
-                <path d="M49 72 L60 77 L71 72 L69 81 L60 83 L51 81 Z" fill="#ffffff" stroke="#0b0b12" stroke-width="1.8"/>
-                <rect x="25" y="73" width="19" height="7.5" rx="2" transform="rotate(-12 25 73)" fill="#0b0b12" stroke="#ffe600" stroke-width="1.5"/>
-                <rect x="76" y="69" width="19" height="7.5" rx="2" transform="rotate(12 76 69)" fill="#0b0b12" stroke="#ffe600" stroke-width="1.5"/>
-                <line x1="60" y1="83" x2="60" y2="136" stroke="#0b0b12" stroke-width="1.8"/>
-                <circle cx="60" cy="95" r="2.6" fill="#ffe600" stroke="#0b0b12" stroke-width="1.2"/>
-                <circle cx="60" cy="112" r="2.6" fill="#ffe600" stroke="#0b0b12" stroke-width="1.2"/>
-                <circle cx="60" cy="128" r="2.6" fill="#ffe600" stroke="#0b0b12" stroke-width="1.2"/>
-              </svg>
-            </div>
-            <h3 class="cadet-name-title">CADET LAURA, 20</h3>
-            <span class="cadet-sub">TOURISTS ASKED FOR A SELFIE!</span>
-            <p class="story-body">
-              Laura <span class="pp-mark">has worn</span> her white gala uniform on travel days, and once at the airport a group of foreign tourists <span class="ps-mark">thought</span> she <span class="ps-mark">was</span> a movie actress! She <span class="ps-mark">laughed</span>, <span class="ps-mark">explained</span> she <span class="ps-mark">was</span> a naval cadet, and still <span class="ps-mark">took</span> five photos with them.
-            </p>
-          </div>
-          <div class="pop-quote"><span>“</span>I have never felt more famous than I did waiting at Gate 4 in uniform!<span>”</span></div>
-        </article>
+      const fov = Math.min(width, height) * 0.95;
+      const cameraZ = 3.6;
 
-        <!-- HERRERA #9: NICOLÁS -->
-        <article class="pop-card shadow-pink">
-          <div>
-            <div class="card-top-bar">
-              <span class="speaker-tag">CADET #09</span>
-              <span class="by-tag">BY: HERRERA</span>
-            </div>
-            <div class="cadet-pop-frame bg-stripes-blue">
-              <span class="vertical-schedule-strip">SIMULATOR // PLOT TWIST</span>
-              <span class="sticker-emoji">⚓</span>
-              <svg width="136" height="150" viewBox="0 0 120 136">
-                <ellipse cx="60" cy="24" rx="31" ry="9.5" fill="#ffffff" stroke="#0b0b12" stroke-width="2.2"/>
-                <path d="M32 25 Q60 11 88 25 L82 35 Q60 31 38 35 Z" fill="#ffffff" stroke="#0b0b12" stroke-width="2"/>
-                <rect x="38" y="33" width="44" height="5.5" fill="#0b0b12"/>
-                <circle cx="60" cy="27" r="4.5" fill="#ffe600" stroke="#0b0b12" stroke-width="1.5"/>
-                <path d="M37 38 Q60 44 83 38 L79 43 Q60 47 41 43 Z" fill="#0b0b12"/>
-                <rect x="52" y="64" width="16" height="14" rx="4" fill="#e0a986" stroke="#0b0b12" stroke-width="1.8"/>
-                <path d="M41 40 C41 58, 48 67, 60 67 C72 67, 79 58, 79 40 Z" fill="#f1bfa0" stroke="#0b0b12" stroke-width="2"/>
-                <circle cx="52" cy="49" r="2.3" fill="#0b0b12"/>
-                <circle cx="68" cy="49" r="2.3" fill="#0b0b12"/>
-                <path d="M53 57 Q60 63 67 57" stroke="#0b0b12" stroke-width="2.2" fill="none" stroke-linecap="round"/>
-                <path d="M20 136 L25 85 C27 76 42 73 60 73 C78 73 93 76 95 85 L100 136 Z" fill="#ffffff" stroke="#0b0b12" stroke-width="2.4"/>
-                <path d="M48 72 L60 77 L72 72 L70 81 L60 83 L50 81 Z" fill="#ffffff" stroke="#0b0b12" stroke-width="1.8"/>
-                <rect x="24" y="73" width="19" height="7.5" rx="2" transform="rotate(-12 24 73)" fill="#0b0b12" stroke="#ffe600" stroke-width="1.5"/>
-                <rect x="77" y="69" width="19" height="7.5" rx="2" transform="rotate(12 77 69)" fill="#0b0b12" stroke="#ffe600" stroke-width="1.5"/>
-                <line x1="60" y1="83" x2="60" y2="136" stroke="#0b0b12" stroke-width="1.8"/>
-                <circle cx="60" cy="95" r="2.6" fill="#ffe600" stroke="#0b0b12" stroke-width="1.2"/>
-                <circle cx="60" cy="112" r="2.6" fill="#ffe600" stroke="#0b0b12" stroke-width="1.2"/>
-                <circle cx="60" cy="128" r="2.6" fill="#ffe600" stroke="#0b0b12" stroke-width="1.2"/>
-              </svg>
-            </div>
-            <h3 class="cadet-name-title">CADET NICOLÁS, 21</h3>
-            <span class="cadet-sub sub-blue">PASSED THE TEST ON A POWER CUT!</span>
-            <p class="story-body">
-              Nicolás <span class="pp-mark">has practiced</span> bridge maneuvers for months, and during his final simulator test the screens suddenly <span class="ps-mark">went</span> blank! Instead of panicking, he <span class="ps-mark">used</span> his magnetic compass and manual charts, <span class="ps-mark">docked</span> safely, and <span class="ps-mark">earned</span> top marks.
-            </p>
-          </div>
-          <div class="pop-quote"><span>“</span>I have trusted electronics all semester, so saving the maneuver manually was the ultimate plot twist!<span>”</span></div>
-        </article>
-      </div>
-    </section>
+      // Proyectamos y ordenamos por profundidad (Z) para dibujar de atrás hacia adelante
+      const projected = [];
 
-    <section class="opinions-zone">
-      <div class="opinions-header">
-        <h3>FINAL OPINIONS // THE VERDICT</h3>
-        <div class="opinions-prompt">“Which story surprised you the most, and why?”</div>
-      </div>
+      for (let i = 0; i < points.length; i++) {
+        const pt = points[i];
 
-      <div class="opinions-cards">
-        <div class="op-box">
-          <span class="op-who">CADET CASTRO</span>
-          <p>
-            "Among my three interviews, Mateo's mismatched shoes surprised me the most because I have rushed before 0600 too, and turning an inspection fail into a laugh takes serious confidence!"
-          </p>
-        </div>
+        // Desplazamiento al disiparse
+        const dx = Math.cos(pt.seed) * scatter;
+        const dy = Math.sin(pt.seed * 1.3) * scatter * 0.7 - scatter * 0.4;
+        const dz = Math.sin(pt.seed * 0.7) * scatter;
 
-        <div class="op-box">
-          <span class="op-who">CADET GARCÍA</span>
-          <p>
-            "Andrés's dolphin encounter surprised me the most because I have sailed the bay many times, yet having wild dolphins race right beside our white uniforms sounds magical!"
-          </p>
-        </div>
+        let x = (pt.baseX + dx) * scaleFactor;
+        let y = (pt.baseY + dy) * scaleFactor;
+        let z = (pt.baseZ + dz) * scaleFactor;
 
-        <div class="op-box">
-          <span class="op-who">CADET HERRERA</span>
-          <p>
-            "Nicolás's simulator blackout surprised me the most because losing all screens mid-maneuver is stressful, yet he stayed calm and docked the ship with pure manual skill!"
-          </p>
-        </div>
-      </div>
-    </section>
+        // Rotación en Y
+        const x1 = x * cosY - z * sinY;
+        const z1 = z * cosY + x * sinY;
 
-    <footer class="pop-footer">
-      ESCUELA NAVAL DE CADETES ALMIRANTE PADILLA ★ 9-INTERVIEW VOX POP: GARCÍA, CASTRO & HERRERA ★ 2026
-    </footer>
+        // Rotación en X
+        const y2 = y * cosX - z1 * sinX;
+        const z2 = z1 * cosX + y * sinX;
 
-  </main>
+        const depth = z2 + cameraZ;
+        if (depth <= 0.1) continue;
 
-  <script src="scripts.js"></script>
+        const scale = fov / depth;
+        const screenX = width * 0.5 + x1 * scale;
+        const screenY = height * 0.52 - y2 * scale;
+
+        projected.push({
+          screenX,
+          screenY,
+          depth,
+          scale,
+          pt
+        });
+      }
+
+      projected.sort((a, b) => b.depth - a.depth);
+
+      const fontSize = Math.max(9, Math.min(16, Math.min(width, height) * 0.014));
+      ctx.font = `${fontSize}px monospace`;
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+
+      for (let i = 0; i < projected.length; i++) {
+        const item = projected[i];
+        const { screenX, screenY, depth, pt } = item;
+
+        // Intensidad según iluminación simulada y cercanía
+        const brightness = Math.max(0, Math.min(1, (4.6 - depth) / 2.5));
+        const charIndex = Math.min(
+          chars.length - 1,
+          Math.floor(brightness * (chars.length - 1))
+        );
+        const char = chars[charIndex];
+
+        const alpha = brightness * alphaMultiplier;
+        if (alpha <= 0.02) continue;
+
+        // Destello dorado/cálido cuando se dispersa al final, similar al video
+        const warmShift = scatter > 0 ? Math.min(45, scatter * 22) : 0;
+        const finalHue = (pt.hue + warmShift) % 360;
+
+        ctx.fillStyle = `hsla(${finalHue}, 85%, ${pt.lightness}%, ${alpha.toFixed(3)})`;
+        ctx.fillText(char, screenX, screenY);
+      }
+
+      requestAnimationFrame(render);
+    }
+
+    requestAnimationFrame(render);
+  </script>
 </body>
 </html>
