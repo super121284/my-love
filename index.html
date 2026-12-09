@@ -18,6 +18,7 @@
       justify-content: center;
       height: 100vh;
       font-family: monospace;
+      user-select: none;
     }
     canvas {
       display: block;
@@ -38,6 +39,7 @@
     let heartPoints = [];
     let textPoints = [];
     let flyingKisses = [];
+    let burstKisses = [];
 
     function resize() {
       width = canvas.width = window.innerWidth;
@@ -142,14 +144,14 @@
       };
     }
 
-    // 3. Partículas de besos, corazones y destellos volando al final
+    // 3. Besos, corazones y destellos automáticos flotando en la escena final
     function initFlyingKisses() {
       const symbols = ["💋", "♥", "💋", "✦", "♥"];
-      flyingKisses = Array.from({ length: 28 }, (_, idx) => ({
-        phaseOffset: idx / 28,
-        speed: 0.16 + Math.random() * 0.14,
-        startXRatio: 0.12 + Math.random() * 0.76,
-        driftX: (Math.random() - 0.5) * 140,
+      flyingKisses = Array.from({ length: 32 }, (_, idx) => ({
+        phaseOffset: idx / 32,
+        speed: 0.15 + Math.random() * 0.14,
+        startXRatio: 0.08 + Math.random() * 0.84,
+        driftX: (Math.random() - 0.5) * 150,
         swayAmp: 14 + Math.random() * 22,
         swayFreq: 2.2 + Math.random() * 2.5,
         rotAmp: (Math.random() - 0.5) * 0.45,
@@ -158,6 +160,30 @@
         hue: 335 + Math.random() * 28
       }));
     }
+
+    // Extra opcional: si hacen clic/toque en pantalla, también brotan besos desde ese punto
+    function spawnTouchKisses(x, y) {
+      const symbols = ["💋", "♥", "✦"];
+      for (let i = 0; i < 10; i++) {
+        const angle = -Math.PI / 2 + (Math.random() - 0.5) * 1.8;
+        const spd = 65 + Math.random() * 110;
+        burstKisses.push({
+          x,
+          y,
+          vx: Math.cos(angle) * spd,
+          vy: Math.sin(angle) * spd,
+          life: 0,
+          maxLife: 1.4 + Math.random() * 0.7,
+          size: 16 + Math.random() * 12,
+          symbol: symbols[i % symbols.length],
+          hue: 335 + Math.random() * 28
+        });
+      }
+    }
+
+    window.addEventListener("pointerdown", (e) => {
+      spawnTouchKisses(e.clientX, e.clientY);
+    });
 
     // Mini corazón animado al final de "Angelica"
     function drawMiniHeart(anchor, progress, elapsed) {
@@ -199,7 +225,7 @@
       ctx.restore();
     }
 
-    // Dibujar besos y corazones volando suavemente por toda la pantalla
+    // Lluvia continua y automática de besos y corazones
     function drawFlyingKisses(progress, elapsed) {
       if (progress <= 0) return;
       const fadeIn = Math.min(1, progress);
@@ -215,4 +241,206 @@
         const x =
           width * k.startXRatio +
           k.driftX * life +
-          Math.sin(elapsed * k.swayFreq + i) * k.swayAmp
+          Math.sin(elapsed * k.swayFreq + i) * k.swayAmp;
+        const y = height * 1.05 - life * (height * 1.15);
+
+        const alpha = Math.sin(life * Math.PI) * fadeIn * 0.92;
+        if (alpha <= 0.02) continue;
+
+        const scale = 0.8 + Math.sin(life * Math.PI) * 0.35;
+        const angle = Math.sin(elapsed * 2 + i) * k.rotAmp;
+
+        ctx.save();
+        ctx.translate(x, y);
+        ctx.rotate(angle);
+        ctx.scale(scale, scale);
+        ctx.globalAlpha = alpha;
+
+        if (k.symbol === "💋") {
+          ctx.font = `${Math.round(k.size)}px sans-serif`;
+          ctx.fillText("💋", 0, 0);
+        } else {
+          ctx.font = `bold ${Math.round(k.size)}px monospace`;
+          ctx.fillStyle = `hsl(${k.hue}, 95%, 68%)`;
+          ctx.fillText(k.symbol, 0, 0);
+        }
+
+        ctx.restore();
+      }
+
+      ctx.restore();
+    }
+
+    function updateAndDrawBurstKisses(dt) {
+      if (burstKisses.length === 0) return;
+
+      ctx.save();
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+
+      for (let i = burstKisses.length - 1; i >= 0; i--) {
+        const b = burstKisses[i];
+        b.life += dt;
+        if (b.life >= b.maxLife) {
+          burstKisses.splice(i, 1);
+          continue;
+        }
+
+        b.x += b.vx * dt;
+        b.y += b.vy * dt;
+        b.vy -= 25 * dt;
+
+        const p = b.life / b.maxLife;
+        const alpha = 1 - p;
+
+        ctx.globalAlpha = alpha;
+        if (b.symbol === "💋") {
+          ctx.font = `${Math.round(b.size)}px sans-serif`;
+          ctx.fillText("💋", b.x, b.y);
+        } else {
+          ctx.font = `bold ${Math.round(b.size)}px monospace`;
+          ctx.fillStyle = `hsl(${b.hue}, 95%, 68%)`;
+          ctx.fillText(b.symbol, b.x, b.y);
+        }
+      }
+
+      ctx.restore();
+    }
+
+    buildHeartPoints();
+    window.addEventListener("resize", resize);
+    resize();
+
+    const startTime = performance.now();
+    let prevTime = startTime;
+
+    function render(now) {
+      const elapsed = (now - startTime) * 0.001;
+      const dt = Math.min(0.05, (now - prevTime) * 0.001);
+      prevTime = now;
+
+      ctx.fillStyle = "rgba(5, 5, 7, 0.34)";
+      ctx.fillRect(0, 0, width, height);
+
+      // FASE 1 AUTOMÁTICA: Corazón 3D + Latido + Estallido (0s a 8.6s)
+      if (elapsed < 8.6) {
+        let formProgress = 1;
+        let beatScale = 1;
+        let explodeTime = 0;
+        let heartAlpha = 1;
+
+        if (elapsed < 3.5) {
+          formProgress = elapsed / 3.5;
+        } else if (elapsed < 6.2) {
+          const beatPhase = (elapsed - 3.5) * 4.2;
+          beatScale = 1 + Math.pow(Math.max(0, Math.sin(beatPhase)), 4) * 0.14;
+        } else {
+          explodeTime = elapsed - 6.2;
+          heartAlpha = Math.max(0, 1 - explodeTime / 2.2);
+        }
+
+        const angleY = elapsed * 0.9;
+        const angleX = Math.sin(elapsed * 0.6) * 0.22;
+        const cosY = Math.cos(angleY);
+        const sinY = Math.sin(angleY);
+        const cosX = Math.cos(angleX);
+        const sinX = Math.sin(angleX);
+
+        const fov = Math.min(width, height) * 0.85;
+        const cameraZ = 3.4;
+
+        const projected = [];
+
+        for (let i = 0; i < heartPoints.length; i++) {
+          const pt = heartPoints[i];
+          const localP = Math.max(0, Math.min(1, (formProgress - pt.startOffset) / 0.75));
+          if (localP <= 0) continue;
+
+          const ease = 1 - Math.pow(1 - localP, 3);
+          const expFactor = explodeTime * explodeTime * 1.45;
+
+          let x = pt.baseX * ease * beatScale + pt.vx * expFactor;
+          let y = pt.baseY * ease * beatScale + pt.vy * expFactor;
+          let z = pt.baseZ * ease * beatScale + pt.vz * expFactor;
+
+          const x1 = x * cosY - z * sinY;
+          const z1 = z * cosY + x * sinY;
+          const y2 = y * cosX - z1 * sinX;
+          const z2 = z1 * cosX + y * sinX;
+
+          const depth = z2 + cameraZ;
+          if (depth <= 0.1) continue;
+
+          const scale = fov / depth;
+          projected.push({
+            screenX: width * 0.5 + x1 * scale,
+            screenY: height * 0.5 - y2 * scale,
+            depth,
+            pt,
+            localP
+          });
+        }
+
+        projected.sort((a, b) => b.depth - a.depth);
+
+        const fontSize = Math.max(10, Math.min(16, Math.min(width, height) * 0.016));
+        ctx.font = `${fontSize}px monospace`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+
+        for (let i = 0; i < projected.length; i++) {
+          const { screenX, screenY, depth, pt, localP } = projected[i];
+          const brightness = Math.max(0.25, Math.min(1, (4.4 - depth) / 2.3));
+          const alpha = brightness * localP * heartAlpha;
+          if (alpha <= 0.02) continue;
+
+          const sparkHue = explodeTime > 0 ? (pt.hue + explodeTime * 30) % 360 : pt.hue;
+          const sparkLight = explodeTime > 0 ? Math.min(85, pt.lightness + explodeTime * 18) : pt.lightness;
+
+          ctx.fillStyle = `hsla(${sparkHue}, 90%, ${sparkLight}%, ${alpha.toFixed(3)})`;
+          ctx.fillText(pt.char, screenX, screenY);
+        }
+      }
+
+      // FASE 2 AUTOMÁTICA: "Angelica" + mini corazón latiendo + besos volando (desde 7.8s)
+      if (elapsed >= 7.8) {
+        const textElapsed = elapsed - 7.8;
+
+        if (textElapsed > 0.5) {
+          drawFlyingKisses((textElapsed - 0.5) / 1.2, elapsed);
+        }
+
+        const charSize = Math.max(8, Math.min(13, width * 0.011));
+        ctx.font = `bold ${charSize}px monospace`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+
+        for (let i = 0; i < textPoints.length; i++) {
+          const tp = textPoints[i];
+          const p = Math.max(0, Math.min(1, (textElapsed - tp.delay) / 1.3));
+          if (p <= 0) continue;
+
+          const ease = 1 - Math.pow(1 - p, 3);
+          const waveY = ease >= 0.99 ? Math.sin(elapsed * 3 + tp.targetX * 0.02) * 2.5 : 0;
+
+          const curX = tp.startX + (tp.targetX - tp.startX) * ease;
+          const curY = tp.startY + (tp.targetY - tp.startY) * ease + waveY;
+
+          ctx.fillStyle = `hsla(${tp.hue}, 92%, 68%, ${ease.toFixed(3)})`;
+          ctx.fillText(tp.char, curX, curY);
+        }
+
+        if (textElapsed > 1.0 && buildTextPoints.miniHeartAnchor) {
+          const miniProgress = Math.min(1, (textElapsed - 1.0) / 0.8);
+          drawMiniHeart(buildTextPoints.miniHeartAnchor, miniProgress, elapsed);
+        }
+      }
+
+      updateAndDrawBurstKisses(dt);
+      requestAnimationFrame(render);
+    }
+
+    requestAnimationFrame(render);
+  </script>
+</body>
+</html>
