@@ -24,19 +24,32 @@
       width: 100vw;
       height: 100vh;
     }
+    #kissVideo {
+      display: none;
+    }
   </style>
 </head>
 <body>
   <canvas id="scene"></canvas>
+  <video
+    id="kissVideo"
+    src="beso-angelica.mp4"
+    muted
+    playsinline
+    preload="auto"
+    loop
+  ></video>
 
   <script>
     const canvas = document.getElementById("scene");
     const ctx = canvas.getContext("2d");
+    const kissVideo = document.getElementById("kissVideo");
 
     let width, height;
     const chars = " .:-=+*#%@";
     let heartPoints = [];
     let textPoints = [];
+    let lastPhase = -1;
 
     function resize() {
       width = canvas.width = window.innerWidth;
@@ -44,15 +57,14 @@
       buildTextPoints();
     }
 
-    // 1. Generar puntos 3D en forma de corazón volumétrico
+    // 1. Puntos 3D en forma de corazón
     function buildHeartPoints() {
       heartPoints = [];
-      const uSteps = 70;
-      const vSteps = 34;
+      const uSteps = 68;
+      const vSteps = 32;
 
       for (let i = 0; i < uSteps; i++) {
         const t = (i / uSteps) * Math.PI * 2;
-        // Ecuación paramétrica clásica de corazón
         const hx = 16 * Math.pow(Math.sin(t), 3);
         const hy =
           13 * Math.cos(t) -
@@ -61,7 +73,7 @@
           Math.cos(4 * t);
 
         for (let j = 0; j < vSteps; j++) {
-          const phi = ((j / (vSteps - 1)) - 0.5) * Math.PI; // -PI/2 a PI/2
+          const phi = ((j / (vSteps - 1)) - 0.5) * Math.PI;
           const shell = Math.cos(phi);
           const zDepth = Math.sin(phi) * 5.5 * (1 - Math.abs(hx) / 22);
 
@@ -72,7 +84,6 @@
           const hue = 335 + (hy / 16) * 18 + Math.random() * 10;
           const lightness = 48 + shell * 25;
 
-          // Velocidad de explosión radial + aleatoriedad
           const angle = Math.atan2(y, x) + (Math.random() - 0.5) * 0.9;
           const speed = 1.6 + Math.random() * 2.8;
 
@@ -92,7 +103,7 @@
       }
     }
 
-    // 2. Generar puntos muestreados del nombre "Angelica"
+    // 2. Puntos muestreados del nombre "Angelica"
     function buildTextPoints() {
       textPoints = [];
       const offCanvas = document.createElement("canvas");
@@ -101,15 +112,15 @@
       offCanvas.width = width;
       offCanvas.height = height;
 
-      const fontSize = Math.max(46, Math.min(125, width * 0.12));
+      const fontSize = Math.max(40, Math.min(108, width * 0.1));
       offCtx.fillStyle = "#ffffff";
       offCtx.font = `bold ${fontSize}px "Courier New", monospace`;
       offCtx.textAlign = "center";
       offCtx.textBaseline = "middle";
 
       const label = "Angelica";
-      const textX = width * 0.47;
-      const textY = height * 0.5;
+      const textX = width * 0.44;
+      const textY = height * 0.78;
       offCtx.fillText(label, textX, textY);
 
       const textMetrics = offCtx.measureText(label);
@@ -126,7 +137,7 @@
               targetX: x,
               targetY: y,
               startX: width * 0.5 + (Math.random() - 0.5) * width * 0.9,
-              startY: height * 0.5 + (Math.random() - 0.5) * height * 0.9,
+              startY: height * 0.65 + (Math.random() - 0.5) * height * 0.6,
               char: chars[Math.floor(Math.random() * (chars.length - 3)) + 3],
               hue: 330 + Math.random() * 35,
               delay: Math.random() * 0.35
@@ -135,24 +146,19 @@
         }
       }
 
-      // Guardar coordenada donde irá el mini corazón al final del nombre
       buildTextPoints.miniHeartAnchor = {
-        x: textRightEdge + fontSize * 0.42,
+        x: textRightEdge + fontSize * 0.36,
         y: textY - fontSize * 0.04,
-        size: fontSize * 0.022
+        size: fontSize * 0.019
       };
     }
 
-    buildHeartPoints();
-    window.addEventListener("resize", resize);
-    resize();
-
-    // Dibujar el mini corazón animado al final de "Angelica"
+    // Mini corazón animado al final de "Angelica"
     function drawMiniHeart(anchor, progress, elapsed) {
       if (progress <= 0) return;
 
       const pulse = 1 + Math.sin(elapsed * 7) * 0.16;
-      const floatY = Math.sin(elapsed * 3.5) * 8;
+      const floatY = Math.sin(elapsed * 3.5) * 7;
       const swayX = Math.cos(elapsed * 2.5) * 4;
       const scale = anchor.size * pulse * Math.min(1, progress * 1.4);
 
@@ -160,11 +166,11 @@
       const cy = anchor.y + floatY;
 
       ctx.save();
-      ctx.font = `bold ${Math.max(11, Math.round(scale * 9))}px monospace`;
+      ctx.font = `bold ${Math.max(10, Math.round(scale * 9))}px monospace`;
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
 
-      const steps = 28;
+      const steps = 26;
       for (let i = 0; i < steps; i++) {
         const t = (i / steps) * Math.PI * 2;
         const hx = 16 * Math.pow(Math.sin(t), 3);
@@ -182,28 +188,96 @@
         ctx.fillText(char, px, py);
       }
 
-      // Centro brillante del mini corazón
       ctx.fillStyle = `rgba(255, 180, 210, ${Math.min(1, progress)})`;
       ctx.fillText("♥", cx, cy + scale * 1.5);
       ctx.restore();
     }
 
+    // Dibujar el vídeo animado mandando el beso al final
+    function drawKissVideo(progress, elapsed) {
+      if (progress <= 0 || kissVideo.readyState < 2) return;
+
+      const videoAspect =
+        kissVideo.videoWidth && kissVideo.videoHeight
+          ? kissVideo.videoWidth / kissVideo.videoHeight
+          : 16 / 9;
+
+      const boxW = Math.min(440, Math.max(220, width * 0.36));
+      const boxH = boxW / videoAspect;
+
+      const floatY = Math.sin(elapsed * 2.2) * 6;
+      const cx = width * 0.5;
+      const cy = height * 0.36 + floatY;
+      const easedP = 1 - Math.pow(1 - Math.min(1, progress), 3);
+
+      ctx.save();
+      ctx.globalAlpha = easedP;
+      ctx.translate(cx, cy);
+      ctx.scale(0.88 + 0.12 * easedP, 0.88 + 0.12 * easedP);
+
+      // Resplandor suave detrás del vídeo
+      const glow = ctx.createRadialGradient(0, 0, boxW * 0.15, 0, 0, boxW * 0.75);
+      glow.addColorStop(0, "rgba(255, 105, 180, 0.32)");
+      glow.addColorStop(1, "rgba(255, 105, 180, 0)");
+      ctx.fillStyle = glow;
+      ctx.beginPath();
+      ctx.arc(0, 0, boxW * 0.75, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Recorte con bordes redondeados
+      const radius = 18;
+      const x0 = -boxW / 2;
+      const y0 = -boxH / 2;
+
+      ctx.beginPath();
+      ctx.roundRect(x0, y0, boxW, boxH, radius);
+      ctx.clip();
+
+      ctx.drawImage(kissVideo, x0, y0, boxW, boxH);
+
+      // Marco sutil
+      ctx.strokeStyle = "rgba(255, 175, 215, 0.7)";
+      ctx.lineWidth = 2;
+      ctx.stroke();
+
+      ctx.restore();
+    }
+
+    function syncVideoPlayback(shouldPlay) {
+      if (shouldPlay) {
+        if (kissVideo.paused) {
+          kissVideo.currentTime = 0;
+          kissVideo.play().catch(() => {});
+        }
+      } else if (!kissVideo.paused) {
+        kissVideo.pause();
+      }
+    }
+
+    buildHeartPoints();
+    window.addEventListener("resize", resize);
+    resize();
+
     const startTime = performance.now();
-    // Duración total del ciclo: 15 segundos
-    // 0.0s - 3.5s: Se forma el corazón
-    // 3.5s - 6.2s: Late y gira en 3D
-    // 6.2s - 8.2s: Estalla en partículas
-    // 8.2s - 15.0s: Se forma "Angelica" + mini corazón moviéndose al final
-    const cycleDuration = 15;
+    // Ciclo total: 21 segundos
+    // 0.0s - 8.6s: Corazón 3D + latido + estallido
+    // 7.8s - 21.0s: Nombre "Angelica" + mini corazón + vídeo mandando el beso al final
+    const cycleDuration = 21.0;
 
     function render(now) {
       const elapsed = (now - startTime) * 0.001;
       const t = elapsed % cycleDuration;
+      const currentPhase = t < 8.6 ? 1 : 2;
+
+      if (currentPhase !== lastPhase) {
+        syncVideoPlayback(currentPhase === 2);
+        lastPhase = currentPhase;
+      }
 
       ctx.fillStyle = "rgba(5, 5, 7, 0.34)";
       ctx.fillRect(0, 0, width, height);
 
-      // FASE 1, 2 y 3: Corazón 3D + Latido + Estallido (0s a 8.6s)
+      // FASE 1: Corazón 3D + Latido + Estallido (0s a 8.6s)
       if (t < 8.6) {
         let formProgress = 1;
         let beatScale = 1;
@@ -213,7 +287,6 @@
         if (t < 3.5) {
           formProgress = t / 3.5;
         } else if (t < 6.2) {
-          // Latido doble estilo corazón real
           const beatPhase = (t - 3.5) * 4.2;
           beatScale = 1 + Math.pow(Math.max(0, Math.sin(beatPhase)), 4) * 0.14;
         } else {
@@ -235,20 +308,16 @@
 
         for (let i = 0; i < heartPoints.length; i++) {
           const pt = heartPoints[i];
-
-          // Aparición escalonada de partículas
           const localP = Math.max(0, Math.min(1, (formProgress - pt.startOffset) / 0.75));
           if (localP <= 0) continue;
 
           const ease = 1 - Math.pow(1 - localP, 3);
-
-          // Posición base + estallido
           const expFactor = explodeTime * explodeTime * 1.45;
-          let x = (pt.baseX * ease * beatScale) + pt.vx * expFactor;
-          let y = (pt.baseY * ease * beatScale) + pt.vy * expFactor;
-          let z = (pt.baseZ * ease * beatScale) + pt.vz * expFactor;
 
-          // Rotación 3D
+          let x = pt.baseX * ease * beatScale + pt.vx * expFactor;
+          let y = pt.baseY * ease * beatScale + pt.vy * expFactor;
+          let z = pt.baseZ * ease * beatScale + pt.vz * expFactor;
+
           const x1 = x * cosY - z * sinY;
           const z1 = z * cosY + x * sinY;
           const y2 = y * cosX - z1 * sinX;
@@ -280,7 +349,6 @@
           const alpha = brightness * localP * heartAlpha;
           if (alpha <= 0.02) continue;
 
-          // Destello dorado/blanco en el momento del estallido
           const sparkHue = explodeTime > 0 ? (pt.hue + explodeTime * 30) % 360 : pt.hue;
           const sparkLight = explodeTime > 0 ? Math.min(85, pt.lightness + explodeTime * 18) : pt.lightness;
 
@@ -289,12 +357,12 @@
         }
       }
 
-      // FASE 4: Nombre "Angelica" + Mini corazón animado al final (7.8s a 15.0s)
+      // FASE 2: Nombre "Angelica" + Mini corazón + Vídeo mandando el beso al final (7.8s a 21.0s)
       if (t >= 7.8) {
         const textElapsed = t - 7.8;
-        const fadeOut = t > 13.6 ? Math.max(0, 1 - (t - 13.6) / 1.4) : 1;
+        const fadeOut = t > 19.5 ? Math.max(0, 1 - (t - 19.5) / 1.5) : 1;
 
-        const charSize = Math.max(8, Math.min(13, width * 0.011));
+        const charSize = Math.max(8, Math.min(12, width * 0.01));
         ctx.font = `bold ${charSize}px monospace`;
         ctx.textAlign = "center";
         ctx.textBaseline = "middle";
@@ -314,10 +382,14 @@
           ctx.fillText(tp.char, curX, curY);
         }
 
-        // Aparece el mini corazón cuando el nombre ya está casi formado
         if (textElapsed > 1.0 && buildTextPoints.miniHeartAnchor) {
           const miniProgress = Math.min(1, (textElapsed - 1.0) / 0.8) * fadeOut;
           drawMiniHeart(buildTextPoints.miniHeartAnchor, miniProgress, elapsed);
+        }
+
+        if (textElapsed > 1.4) {
+          const videoProgress = Math.min(1, (textElapsed - 1.4) / 0.9) * fadeOut;
+          drawKissVideo(videoProgress, elapsed);
         }
       }
 
