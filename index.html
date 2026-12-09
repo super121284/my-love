@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Rosa 3D ASCII / Generativa</title>
+  <title>Corazón 3D ASCII - Angelica</title>
   <style>
     * {
       box-sizing: border-box;
@@ -34,163 +34,291 @@
     const ctx = canvas.getContext("2d");
 
     let width, height;
+    const chars = " .:-=+*#%@";
+    let heartPoints = [];
+    let textPoints = [];
+
     function resize() {
       width = canvas.width = window.innerWidth;
       height = canvas.height = window.innerHeight;
+      buildTextPoints();
     }
+
+    // 1. Generar puntos 3D en forma de corazón volumétrico
+    function buildHeartPoints() {
+      heartPoints = [];
+      const uSteps = 70;
+      const vSteps = 34;
+
+      for (let i = 0; i < uSteps; i++) {
+        const t = (i / uSteps) * Math.PI * 2;
+        // Ecuación paramétrica clásica de corazón
+        const hx = 16 * Math.pow(Math.sin(t), 3);
+        const hy =
+          13 * Math.cos(t) -
+          5 * Math.cos(2 * t) -
+          2 * Math.cos(3 * t) -
+          Math.cos(4 * t);
+
+        for (let j = 0; j < vSteps; j++) {
+          const phi = ((j / (vSteps - 1)) - 0.5) * Math.PI; // -PI/2 a PI/2
+          const shell = Math.cos(phi);
+          const zDepth = Math.sin(phi) * 5.5 * (1 - Math.abs(hx) / 22);
+
+          const x = (hx * shell) / 14;
+          const y = (hy * shell + 2.2) / 14;
+          const z = zDepth / 14;
+
+          const hue = 335 + (hy / 16) * 18 + Math.random() * 10;
+          const lightness = 48 + shell * 25;
+
+          // Velocidad de explosión radial + aleatoriedad
+          const angle = Math.atan2(y, x) + (Math.random() - 0.5) * 0.9;
+          const speed = 1.6 + Math.random() * 2.8;
+
+          heartPoints.push({
+            baseX: x,
+            baseY: y,
+            baseZ: z,
+            vx: Math.cos(angle) * speed,
+            vy: Math.sin(angle) * speed + (Math.random() - 0.3) * 1.2,
+            vz: (Math.random() - 0.5) * 3.5,
+            hue,
+            lightness,
+            char: chars[Math.floor(Math.random() * (chars.length - 2)) + 2],
+            startOffset: Math.random() * 0.25
+          });
+        }
+      }
+    }
+
+    // 2. Generar puntos muestreados del nombre "Angelica"
+    function buildTextPoints() {
+      textPoints = [];
+      const offCanvas = document.createElement("canvas");
+      const offCtx = offCanvas.getContext("2d");
+
+      offCanvas.width = width;
+      offCanvas.height = height;
+
+      const fontSize = Math.max(46, Math.min(125, width * 0.12));
+      offCtx.fillStyle = "#ffffff";
+      offCtx.font = `bold ${fontSize}px "Courier New", monospace`;
+      offCtx.textAlign = "center";
+      offCtx.textBaseline = "middle";
+
+      const label = "Angelica";
+      const textX = width * 0.47;
+      const textY = height * 0.5;
+      offCtx.fillText(label, textX, textY);
+
+      const textMetrics = offCtx.measureText(label);
+      const textRightEdge = textX + textMetrics.width * 0.5;
+
+      const imgData = offCtx.getImageData(0, 0, width, height).data;
+      const step = Math.max(4, Math.floor(fontSize / 16));
+
+      for (let y = 0; y < height; y += step) {
+        for (let x = 0; x < width; x += step) {
+          const alpha = imgData[(y * width + x) * 4 + 3];
+          if (alpha > 128) {
+            textPoints.push({
+              targetX: x,
+              targetY: y,
+              startX: width * 0.5 + (Math.random() - 0.5) * width * 0.9,
+              startY: height * 0.5 + (Math.random() - 0.5) * height * 0.9,
+              char: chars[Math.floor(Math.random() * (chars.length - 3)) + 3],
+              hue: 330 + Math.random() * 35,
+              delay: Math.random() * 0.35
+            });
+          }
+        }
+      }
+
+      // Guardar coordenada donde irá el mini corazón al final del nombre
+      buildTextPoints.miniHeartAnchor = {
+        x: textRightEdge + fontSize * 0.42,
+        y: textY - fontSize * 0.04,
+        size: fontSize * 0.022
+      };
+    }
+
+    buildHeartPoints();
     window.addEventListener("resize", resize);
     resize();
 
-    // Caracteres estilo ASCII de menor a mayor densidad visual
-    const chars = " .:-=+*#%@";
-    const points = [];
+    // Dibujar el mini corazón animado al final de "Angelica"
+    function drawMiniHeart(anchor, progress, elapsed) {
+      if (progress <= 0) return;
 
-    // Generamos una superficie 3D con forma de pétalos / rosa
-    const uSteps = 75;
-    const vSteps = 45;
+      const pulse = 1 + Math.sin(elapsed * 7) * 0.16;
+      const floatY = Math.sin(elapsed * 3.5) * 8;
+      const swayX = Math.cos(elapsed * 2.5) * 4;
+      const scale = anchor.size * pulse * Math.min(1, progress * 1.4);
 
-    for (let i = 0; i <= uSteps; i++) {
-      const u = (i / uSteps) * Math.PI * 2; // ángulo alrededor del eje
-      for (let j = 0; j <= vSteps; j++) {
-        const v = j / vSteps; // progreso desde el centro hacia el borde
+      const cx = anchor.x + swayX;
+      const cy = anchor.y + floatY;
 
-        // Ecuación paramétrica inspirada en pétalos en espiral
-        const petals = 5;
-        const spiral = u * 2.5 + v * 4.5;
-        const radius = Math.pow(v, 0.72) * (1.2 + 0.45 * Math.sin(petals * u + v * 3.5));
-
-        const x = radius * Math.cos(spiral);
-        const z = radius * Math.sin(spiral);
-        const y =
-          Math.pow(v, 1.35) * 1.15 -
-          0.35 * Math.sin(v * Math.PI) * Math.cos(petals * u - v * 2.0) -
-          0.45;
-
-        // Mezcla de tonos rosados/magenta hacia tonos cálidos en los bordes/centro
-        const hue = 335 + v * 35 + Math.sin(u * 3) * 12;
-        const lightness = 42 + v * 32;
-
-        points.push({
-          baseX: x,
-          baseY: y,
-          baseZ: z,
-          v,
-          hue,
-          lightness,
-          seed: Math.random() * 100
-        });
-      }
-    }
-
-    let startTime = performance.now();
-
-    function render(now) {
-      const elapsed = (now - startTime) * 0.001; // segundos
-
-      // Ciclo de animación: crecimiento (0..5s), rotación (5..9s), disipación (9..12s)
-      const cycleDuration = 12;
-      const t = elapsed % cycleDuration;
-
-      let scaleFactor = 1;
-      let scatter = 0;
-      let alphaMultiplier = 1;
-
-      if (t < 4.5) {
-        // Crecimiento suave desde un punto central
-        const p = t / 4.5;
-        scaleFactor = 0.05 + 0.95 * (1 - Math.pow(1 - p, 3));
-      } else if (t < 8.8) {
-        // Rotación y respiración sutil
-        scaleFactor = 1 + Math.sin((t - 4.5) * 1.5) * 0.03;
-      } else {
-        // Dispersión / disipación hacia el final del ciclo
-        const p = (t - 8.8) / (cycleDuration - 8.8);
-        scatter = p * p * 2.2;
-        alphaMultiplier = Math.max(0, 1 - p);
-      }
-
-      // Rastro suave para dar sensación de movimiento
-      ctx.fillStyle = "rgba(5, 5, 7, 0.35)";
-      ctx.fillRect(0, 0, width, height);
-
-      const angleY = elapsed * 0.55;
-      const angleX = -0.55 + Math.sin(elapsed * 0.4) * 0.15;
-
-      const cosY = Math.cos(angleY);
-      const sinY = Math.sin(angleY);
-      const cosX = Math.cos(angleX);
-      const sinX = Math.sin(angleX);
-
-      const fov = Math.min(width, height) * 0.95;
-      const cameraZ = 3.6;
-
-      // Proyectamos y ordenamos por profundidad (Z) para dibujar de atrás hacia adelante
-      const projected = [];
-
-      for (let i = 0; i < points.length; i++) {
-        const pt = points[i];
-
-        // Desplazamiento al disiparse
-        const dx = Math.cos(pt.seed) * scatter;
-        const dy = Math.sin(pt.seed * 1.3) * scatter * 0.7 - scatter * 0.4;
-        const dz = Math.sin(pt.seed * 0.7) * scatter;
-
-        let x = (pt.baseX + dx) * scaleFactor;
-        let y = (pt.baseY + dy) * scaleFactor;
-        let z = (pt.baseZ + dz) * scaleFactor;
-
-        // Rotación en Y
-        const x1 = x * cosY - z * sinY;
-        const z1 = z * cosY + x * sinY;
-
-        // Rotación en X
-        const y2 = y * cosX - z1 * sinX;
-        const z2 = z1 * cosX + y * sinX;
-
-        const depth = z2 + cameraZ;
-        if (depth <= 0.1) continue;
-
-        const scale = fov / depth;
-        const screenX = width * 0.5 + x1 * scale;
-        const screenY = height * 0.52 - y2 * scale;
-
-        projected.push({
-          screenX,
-          screenY,
-          depth,
-          scale,
-          pt
-        });
-      }
-
-      projected.sort((a, b) => b.depth - a.depth);
-
-      const fontSize = Math.max(9, Math.min(16, Math.min(width, height) * 0.014));
-      ctx.font = `${fontSize}px monospace`;
+      ctx.save();
+      ctx.font = `bold ${Math.max(11, Math.round(scale * 9))}px monospace`;
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
 
-      for (let i = 0; i < projected.length; i++) {
-        const item = projected[i];
-        const { screenX, screenY, depth, pt } = item;
+      const steps = 28;
+      for (let i = 0; i < steps; i++) {
+        const t = (i / steps) * Math.PI * 2;
+        const hx = 16 * Math.pow(Math.sin(t), 3);
+        const hy =
+          13 * Math.cos(t) -
+          5 * Math.cos(2 * t) -
+          2 * Math.cos(3 * t) -
+          Math.cos(4 * t);
 
-        // Intensidad según iluminación simulada y cercanía
-        const brightness = Math.max(0, Math.min(1, (4.6 - depth) / 2.5));
-        const charIndex = Math.min(
-          chars.length - 1,
-          Math.floor(brightness * (chars.length - 1))
-        );
-        const char = chars[charIndex];
+        const px = cx + hx * scale;
+        const py = cy - hy * scale;
 
-        const alpha = brightness * alphaMultiplier;
-        if (alpha <= 0.02) continue;
+        const char = i % 2 === 0 ? "♥" : "*";
+        ctx.fillStyle = `hsla(${342 + Math.sin(elapsed * 4 + i) * 12}, 95%, 65%, ${Math.min(1, progress)})`;
+        ctx.fillText(char, px, py);
+      }
 
-        // Destello dorado/cálido cuando se dispersa al final, similar al video
-        const warmShift = scatter > 0 ? Math.min(45, scatter * 22) : 0;
-        const finalHue = (pt.hue + warmShift) % 360;
+      // Centro brillante del mini corazón
+      ctx.fillStyle = `rgba(255, 180, 210, ${Math.min(1, progress)})`;
+      ctx.fillText("♥", cx, cy + scale * 1.5);
+      ctx.restore();
+    }
 
-        ctx.fillStyle = `hsla(${finalHue}, 85%, ${pt.lightness}%, ${alpha.toFixed(3)})`;
-        ctx.fillText(char, screenX, screenY);
+    const startTime = performance.now();
+    // Duración total del ciclo: 15 segundos
+    // 0.0s - 3.5s: Se forma el corazón
+    // 3.5s - 6.2s: Late y gira en 3D
+    // 6.2s - 8.2s: Estalla en partículas
+    // 8.2s - 15.0s: Se forma "Angelica" + mini corazón moviéndose al final
+    const cycleDuration = 15;
+
+    function render(now) {
+      const elapsed = (now - startTime) * 0.001;
+      const t = elapsed % cycleDuration;
+
+      ctx.fillStyle = "rgba(5, 5, 7, 0.34)";
+      ctx.fillRect(0, 0, width, height);
+
+      // FASE 1, 2 y 3: Corazón 3D + Latido + Estallido (0s a 8.6s)
+      if (t < 8.6) {
+        let formProgress = 1;
+        let beatScale = 1;
+        let explodeTime = 0;
+        let heartAlpha = 1;
+
+        if (t < 3.5) {
+          formProgress = t / 3.5;
+        } else if (t < 6.2) {
+          // Latido doble estilo corazón real
+          const beatPhase = (t - 3.5) * 4.2;
+          beatScale = 1 + Math.pow(Math.max(0, Math.sin(beatPhase)), 4) * 0.14;
+        } else {
+          explodeTime = t - 6.2;
+          heartAlpha = Math.max(0, 1 - explodeTime / 2.2);
+        }
+
+        const angleY = elapsed * 0.9;
+        const angleX = Math.sin(elapsed * 0.6) * 0.22;
+        const cosY = Math.cos(angleY);
+        const sinY = Math.sin(angleY);
+        const cosX = Math.cos(angleX);
+        const sinX = Math.sin(angleX);
+
+        const fov = Math.min(width, height) * 0.85;
+        const cameraZ = 3.4;
+
+        const projected = [];
+
+        for (let i = 0; i < heartPoints.length; i++) {
+          const pt = heartPoints[i];
+
+          // Aparición escalonada de partículas
+          const localP = Math.max(0, Math.min(1, (formProgress - pt.startOffset) / 0.75));
+          if (localP <= 0) continue;
+
+          const ease = 1 - Math.pow(1 - localP, 3);
+
+          // Posición base + estallido
+          const expFactor = explodeTime * explodeTime * 1.45;
+          let x = (pt.baseX * ease * beatScale) + pt.vx * expFactor;
+          let y = (pt.baseY * ease * beatScale) + pt.vy * expFactor;
+          let z = (pt.baseZ * ease * beatScale) + pt.vz * expFactor;
+
+          // Rotación 3D
+          const x1 = x * cosY - z * sinY;
+          const z1 = z * cosY + x * sinY;
+          const y2 = y * cosX - z1 * sinX;
+          const z2 = z1 * cosX + y * sinX;
+
+          const depth = z2 + cameraZ;
+          if (depth <= 0.1) continue;
+
+          const scale = fov / depth;
+          projected.push({
+            screenX: width * 0.5 + x1 * scale,
+            screenY: height * 0.5 - y2 * scale,
+            depth,
+            pt,
+            localP
+          });
+        }
+
+        projected.sort((a, b) => b.depth - a.depth);
+
+        const fontSize = Math.max(10, Math.min(16, Math.min(width, height) * 0.016));
+        ctx.font = `${fontSize}px monospace`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+
+        for (let i = 0; i < projected.length; i++) {
+          const { screenX, screenY, depth, pt, localP } = projected[i];
+          const brightness = Math.max(0.25, Math.min(1, (4.4 - depth) / 2.3));
+          const alpha = brightness * localP * heartAlpha;
+          if (alpha <= 0.02) continue;
+
+          // Destello dorado/blanco en el momento del estallido
+          const sparkHue = explodeTime > 0 ? (pt.hue + explodeTime * 30) % 360 : pt.hue;
+          const sparkLight = explodeTime > 0 ? Math.min(85, pt.lightness + explodeTime * 18) : pt.lightness;
+
+          ctx.fillStyle = `hsla(${sparkHue}, 90%, ${sparkLight}%, ${alpha.toFixed(3)})`;
+          ctx.fillText(pt.char, screenX, screenY);
+        }
+      }
+
+      // FASE 4: Nombre "Angelica" + Mini corazón animado al final (7.8s a 15.0s)
+      if (t >= 7.8) {
+        const textElapsed = t - 7.8;
+        const fadeOut = t > 13.6 ? Math.max(0, 1 - (t - 13.6) / 1.4) : 1;
+
+        const charSize = Math.max(8, Math.min(13, width * 0.011));
+        ctx.font = `bold ${charSize}px monospace`;
+        ctx.textAlign = "center";
+        ctx.textBaseline = "middle";
+
+        for (let i = 0; i < textPoints.length; i++) {
+          const tp = textPoints[i];
+          const p = Math.max(0, Math.min(1, (textElapsed - tp.delay) / 1.3));
+          if (p <= 0) continue;
+
+          const ease = 1 - Math.pow(1 - p, 3);
+          const waveY = ease >= 0.99 ? Math.sin(elapsed * 3 + tp.targetX * 0.02) * 2.5 : 0;
+
+          const curX = tp.startX + (tp.targetX - tp.startX) * ease;
+          const curY = tp.startY + (tp.targetY - tp.startY) * ease + waveY;
+
+          ctx.fillStyle = `hsla(${tp.hue}, 92%, 68%, ${(ease * fadeOut).toFixed(3)})`;
+          ctx.fillText(tp.char, curX, curY);
+        }
+
+        // Aparece el mini corazón cuando el nombre ya está casi formado
+        if (textElapsed > 1.0 && buildTextPoints.miniHeartAnchor) {
+          const miniProgress = Math.min(1, (textElapsed - 1.0) / 0.8) * fadeOut;
+          drawMiniHeart(buildTextPoints.miniHeartAnchor, miniProgress, elapsed);
+        }
       }
 
       requestAnimationFrame(render);
